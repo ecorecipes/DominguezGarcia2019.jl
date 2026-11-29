@@ -1,5 +1,6 @@
 using Test
 using DominguezGarcia2019
+using DominguezGarcia2019: community_jacobian
 using FoodWebDynamics
 using CSV, DataFrames
 using LinearAlgebra: Diagonal, I, eigvals, norm
