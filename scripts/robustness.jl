@@ -21,7 +21,11 @@ function binned(m)
     m.N = b[b .> 0]
     sc = size_correlations(m; sizes = 1:length(BINS), max_sample = typemax(Int))
     k = length(sc.labels)
-    R = [let v = filter(!isnan, sc.rho[i, j, :]); isempty(v) ? NaN : mean(v) end for i in 1:k, j in 1:k]
+    R = [
+        let v = filter(!isnan, sc.rho[i, j, :])
+            isempty(v) ? NaN : mean(v)
+        end for i in 1:k, j in 1:k
+    ]
     return R, sc.labels
 end
 
@@ -44,8 +48,10 @@ println("published: ", maximum(ref.groups), " groups, Q ", round(ref.Q; digits =
 for k in 1:maximum(ref.groups)
     println("    ", join(ref.labels[ref.groups .== k], " "))
 end
-@printf("\n%-14s %-10s %5s %6s %6s %7s %6s %6s %8s %7s %6s %6s\n", "variant", "weights", "n", "attempts", "N/iniN",
-        "Nb/N", "MAmax>1", "r(ρ)", "mean|Δρ|", "Rand", "groups", "early")
+@printf(
+    "\n%-14s %-10s %5s %6s %6s %7s %6s %6s %8s %7s %6s %6s\n", "variant", "weights", "n", "attempts", "N/iniN",
+    "Nb/N", "MAmax>1", "r(ρ)", "mean|Δρ|", "Rand", "groups", "early"
+)
 for arg in ARGS[3:end]
     name, path = split(arg, "="; limit = 2)
     raw = CSV.read(path, DataFrame)
@@ -56,9 +62,11 @@ for arg in ARGS[3:end]
         s = structure(prepare_metrics(d))
         x, y = upper(ref.R), upper(s.R)
         ok = isfinite.(x) .& isfinite.(y)
-        @printf("%-14s %-10s %5d %8.1f %6.3f %7.3f %6.1f%% %6.2f %8.3f %7.2f %6d %6s\n", name, weights, nrow(d),
-                mean(d.attempts), median(d.N ./ d.iniN), median(d.Nb ./ d.N), 100mean(d.MAmax .> 1 + 1e-12),
-                cor(x[ok], y[ok]), mean(abs.(x[ok] .- y[ok])), rand_index(ref.groups, s.groups), maximum(s.groups),
-                early_group(s))
+        @printf(
+            "%-14s %-10s %5d %8.1f %6.3f %7.3f %6.1f%% %6.2f %8.3f %7.2f %6d %6s\n", name, weights, nrow(d),
+            mean(d.attempts), median(d.N ./ d.iniN), median(d.Nb ./ d.N), 100mean(d.MAmax .> 1 + 1.0e-12),
+            cor(x[ok], y[ok]), mean(abs.(x[ok] .- y[ok])), rand_index(ref.groups, s.groups), maximum(s.groups),
+            early_group(s)
+        )
     end
 end

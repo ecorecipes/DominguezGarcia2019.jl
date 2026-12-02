@@ -9,26 +9,32 @@ The 39 data columns of the raw Dataset S1/S2 (after the `network` identifier), i
 28 metric columns, then `N`, `iniN`, `Nb`, `Napex`, `Ncan`, `Btot`, `B_IPR` and the
 community's exponents `a_i`, `a_j`, `h_i`, `h_j`.
 """
-const RAW_COLUMNS = [:Rinf, :R0, :Is, :Amax, :tmax, :MRinf, :MR0, :MAmax, :Mtmax, :L1DBRMt_s, :absumS, :TM_p,
-                     :minTM_i, :av_TM_i, :Ext_half, :RM_p, :L1DBRM_p, :maxRM_i, :avRM_i, :avL1DBRM_i,
-                     :maxSensM_i, :Robst, :DBRobst, :L1DBRobst, :minRobst, :maxDBRost, :minDBRobst,
-                     :maxL1DBRobst, :N, :iniN, :Nb, :Napex, :Ncan, :Btot, :B_IPR, :a_i, :a_j, :h_i, :h_j]
+const RAW_COLUMNS = [
+    :Rinf, :R0, :Is, :Amax, :tmax, :MRinf, :MR0, :MAmax, :Mtmax, :L1DBRMt_s, :absumS, :TM_p,
+    :minTM_i, :av_TM_i, :Ext_half, :RM_p, :L1DBRM_p, :maxRM_i, :avRM_i, :avL1DBRM_i,
+    :maxSensM_i, :Robst, :DBRobst, :L1DBRobst, :minRobst, :maxDBRost, :minDBRobst,
+    :maxL1DBRobst, :N, :iniN, :Nb, :Napex, :Ncan, :Btot, :B_IPR, :a_i, :a_j, :h_i, :h_j,
+]
 
 """
     METRICS
 
 The labels of the 27 stability metrics, in the order of `measures` in the authors' code.
 """
-const METRICS = ["R0", "Is", "Amax", "tmax", "Rinf", "MR0", "MAmax", "Mtmax", "MRinf", "S", "<s_ij>", "TM",
-                 "<TM>", "minTM", "<CE>", "TE", "maxCE", "RM", "<RM>", "maxRM", "SM", "<SM>", "maxSM", "<RE>",
-                 "maxRE", "<SE>", "maxSE"]
+const METRICS = [
+    "R0", "Is", "Amax", "tmax", "Rinf", "MR0", "MAmax", "Mtmax", "MRinf", "S", "<s_ij>", "TM",
+    "<TM>", "minTM", "<CE>", "TE", "maxCE", "RM", "<RM>", "maxRM", "SM", "<SM>", "maxSM", "<RE>",
+    "maxRE", "<SE>", "maxSE",
+]
 
 # Publisher (PNAS) column labels of the same 27 metrics, in the same order.
-const PUBLISHER_LABELS = ["\$R_{0}\$", "\$Is\$", "\$A_{max}\$", "\$t_{max}\$", "\$R_{inf}\$", "\$MR_{0}\$",
-                          "\$MA_{max}\$", "\$Mt_{max}\$", "\$MR_{inf}\$", "\$S\$", "\$<s_{ij}>\$", "\$TM^G\$",
-                          "\$<TM^L>\$", "\$TM^L_{min}\$", "\$<CE>\$", "\$<TE>\$", "\$CE_{max}\$", "\$RM^G\$",
-                          "\$<RM^L>\$", "\$RM^L_{max}\$", "\$SM^G\$", "\$<SM^L>\$", "\$SM^L_{max}\$",
-                          "\$<RE>\$", "\$RE_{max}\$", "\$<SE>\$", "\$SE_{max}\$"]
+const PUBLISHER_LABELS = [
+    "\$R_{0}\$", "\$Is\$", "\$A_{max}\$", "\$t_{max}\$", "\$R_{inf}\$", "\$MR_{0}\$",
+    "\$MA_{max}\$", "\$Mt_{max}\$", "\$MR_{inf}\$", "\$S\$", "\$<s_{ij}>\$", "\$TM^G\$",
+    "\$<TM^L>\$", "\$TM^L_{min}\$", "\$<CE>\$", "\$<TE>\$", "\$CE_{max}\$", "\$RM^G\$",
+    "\$<RM^L>\$", "\$RM^L_{max}\$", "\$SM^G\$", "\$<SM^L>\$", "\$SM^L_{max}\$",
+    "\$<RE>\$", "\$RE_{max}\$", "\$<SE>\$", "\$SE_{max}\$",
+]
 
 # The functions below take an assembled community of FoodWebDynamics.jl; their methods are in
 # community.jl.
@@ -96,14 +102,16 @@ function prepare_metrics(raw::DataFrame)
     N = Float64.(raw.N)
     out = DataFrame()
     hasproperty(raw, :network) && (out.network = raw.network)
-    cols = (R0 = -raw.R0, Is = raw.Is, Amax = -raw.Amax, tmax = -raw.tmax, Rinf = raw.Rinf, MR0 = -raw.MR0,
-            MAmax = -raw.MAmax, Mtmax = -raw.Mtmax, MRinf = raw.MRinf, S = -raw.L1DBRMt_s,
-            s_ij = -raw.absumS ./ N .^ 2, TM = raw.TM_p, TM_mean = raw.av_TM_i, minTM = raw.minTM_i,
-            CE = -N .* (1 .- raw.Robst), TE = raw.Ext_half ./ N, maxCE = -N .* (1 .- raw.minRobst),
-            RM = -abs.(raw.RM_p), RM_mean = -abs.(raw.avRM_i), maxRM = -abs.(raw.maxRM_i), SM = -raw.L1DBRM_p,
-            SM_mean = -raw.avL1DBRM_i, maxSM = -raw.maxSensM_i, RE = -abs.(raw.DBRobst),
-            maxRE = -max.(abs.(raw.maxDBRost), abs.(raw.minDBRobst)), SE = -raw.L1DBRobst,
-            maxSE = -raw.maxL1DBRobst)
+    cols = (
+        R0 = -raw.R0, Is = raw.Is, Amax = -raw.Amax, tmax = -raw.tmax, Rinf = raw.Rinf, MR0 = -raw.MR0,
+        MAmax = -raw.MAmax, Mtmax = -raw.Mtmax, MRinf = raw.MRinf, S = -raw.L1DBRMt_s,
+        s_ij = -raw.absumS ./ N .^ 2, TM = raw.TM_p, TM_mean = raw.av_TM_i, minTM = raw.minTM_i,
+        CE = -N .* (1 .- raw.Robst), TE = raw.Ext_half ./ N, maxCE = -N .* (1 .- raw.minRobst),
+        RM = -abs.(raw.RM_p), RM_mean = -abs.(raw.avRM_i), maxRM = -abs.(raw.maxRM_i), SM = -raw.L1DBRM_p,
+        SM_mean = -raw.avL1DBRM_i, maxSM = -raw.maxSensM_i, RE = -abs.(raw.DBRobst),
+        maxRE = -max.(abs.(raw.maxDBRost), abs.(raw.minDBRobst)), SE = -raw.L1DBRobst,
+        maxSE = -raw.maxL1DBRobst,
+    )
     for (label, v) in zip(METRICS, values(cols))
         out[!, label] = Float64.(v)
     end

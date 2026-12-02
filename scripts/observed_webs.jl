@@ -43,9 +43,11 @@ nodes in ("trophic", "taxa") || error("NODES must be trophic or taxa")
 
 taxa_webs = read_gateway(src)
 webs = nodes == "trophic" ? trophic_species.(taxa_webs) : taxa_webs
-usable = [k for (k, w) in enumerate(webs)
-          if richness(w.web) ≤ maxnodes && trophic_levels(w.web) !== nothing &&
-             (masses == "trophic" || relative_masses(w) !== nothing)]
+usable = [
+    k for (k, w) in enumerate(webs)
+        if richness(w.web) ≤ maxnodes && trophic_levels(w.web) !== nothing &&
+        (masses == "trophic" || relative_masses(w) !== nothing)
+]
 jobs = [(k, r) for k in usable for r in 1:reps]
 id(k, r) = "GW$(k)_$(r)"
 done = isfile(out) ? Set(CSV.read(out, DataFrame; select = [:network]).network) : Set{String}()
@@ -82,9 +84,11 @@ Threads.@threads :dynamic for (k, r) in todo
     w = webs[k]
     rng = Xoshiro(seed + 1000k + r)
     S = richness(w.web)
-    model = FoodWebModel(w.web, params, draw_exponents(rng, params);
-                         mass = masses == "measured" ? relative_masses(w) : nothing)
-    B, ok = settle!(model, 0.05 .+ 0.95 .* rand(rng, S); options = SteadyStateOptions(tmax = 1e5))
+    model = FoodWebModel(
+        w.web, params, draw_exponents(rng, params);
+        mass = masses == "measured" ? relative_masses(w) : nothing
+    )
+    B, ok = settle!(model, 0.05 .+ 0.95 .* rand(rng, S); options = SteadyStateOptions(tmax = 1.0e5))
     nd = richness(model)
     iso = isolated_plants(model)
     isempty(iso) || kill!(model, B, iso)
@@ -109,13 +113,15 @@ Threads.@threads :dynamic for (k, r) in todo
             n ≥ 10 && nok[] == 0 && error("the first $n metric computations all failed; see the errors above")
         end
         # a zero eigenvalue left by dynamically identical survivors: no meaningful metrics
-        if status == "ok" && !(rec.Rinf > 1e-9)
+        if status == "ok" && !(rec.Rinf > 1.0e-9)
             status, rec = "neutral", empty_metrics
         end
     end
-    info = (network = id(k, r), web = w.name, ecosystem = w.ecosystem, replicate = r, masses = masses, node_type = nodes,
-            taxa = richness(taxa_webs[k].web), nodes = S, nonliving = count(.!w.living), survivors_dynamic = nd,
-            status = status, merged = merged)
+    info = (
+        network = id(k, r), web = w.name, ecosystem = w.ecosystem, replicate = r, masses = masses, node_type = nodes,
+        taxa = richness(taxa_webs[k].web), nodes = S, nonliving = count(.!w.living), survivors_dynamic = nd,
+        status = status, merged = merged,
+    )
     status == "error" && continue
     row = DataFrame([merge(info, rec, (seconds = round(t; digits = 2),))])
     lock(lk) do

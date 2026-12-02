@@ -61,12 +61,16 @@ function amplification_metrics(c::Community, op::ContinuousJacobian, convention:
     Amax, tmax = published ? published_max_amplification(op; dt = dt) : max_amplification(op; p = 2, dt = dt)
     C = published ? published_pulse_covariance(c) : pulse_covariance(biomass(c))
     MAmax, Mtmax = median_max_amplification(op, C; dt = dt)
-    return (Amax = Amax, tmax = tmax, MRinf = median_resilience(op, C; dt = dt), MR0 = median_reactivity(op, C),
-            MAmax = MAmax, Mtmax = Mtmax)
+    return (
+        Amax = Amax, tmax = tmax, MRinf = median_resilience(op, C; dt = dt), MR0 = median_reactivity(op, C),
+        MAmax = MAmax, Mtmax = Mtmax,
+    )
 end
 
-function community_record(rng::AbstractRNG, c::Community; options::PerturbationOptions = PerturbationOptions(),
-                          dt::Real = 0.1, convention::Symbol = :published)
+function community_record(
+        rng::AbstractRNG, c::Community; options::PerturbationOptions = PerturbationOptions(),
+        dt::Real = 0.1, convention::Symbol = :published
+    )
     model = c.model
     B = biomass(c)
     N = length(B)
@@ -74,7 +78,7 @@ function community_record(rng::AbstractRNG, c::Community; options::PerturbationO
     amp = amplification_metrics(c, op, convention, dt)
     loc = local_mortality_tolerances(c; options = options)
     rel, l1, _ = convention === :published ? press_response(c, published_press_factors(c); options = options) :
-                 global_press_response(c; options = options)
+        global_press_response(c; options = options)
     locpress = local_press_responses(c; options = options)
     lrel = [x.relative for x in locpress]
     ll1 = [x.l1 for x in locpress]
@@ -85,17 +89,19 @@ function community_record(rng::AbstractRNG, c::Community; options::PerturbationO
     eaten = [any(k -> model.alive[k] && i in model.resources[k], idx) for i in idx]
     p = B ./ sum(B)
     ex = model.exponents
-    return (Rinf = resilience(op), R0 = reactivity(op), Is = stochastic_invariability(op), Amax = amp.Amax,
-            tmax = amp.tmax, MRinf = amp.MRinf, MR0 = amp.MR0, MAmax = amp.MAmax, Mtmax = amp.Mtmax,
-            L1DBRMt_s = press_sensitivity(op), absumS = total_sensitivity(op),
-            TM_p = global_mortality_tolerance(c; options = options), minTM_i = minimum(loc),
-            av_TM_i = sum(loc) / N, Ext_half = extinction_tolerance(rng, c; options = options), RM_p = rel,
-            L1DBRM_p = l1, maxRM_i = lrel[argmax(abs.(lrel))], avRM_i = sum(lrel) / N, avL1DBRM_i = sum(ll1) / N,
-            maxSensM_i = maximum(ll1), Robst = sum(surv) / N, DBRobst = sum(rrel) / N,
-            L1DBRobst = sum(r.l1 for r in rem) / N, minRobst = minimum(surv), maxDBRost = maximum(rrel),
-            minDBRobst = minimum(rrel), maxL1DBRobst = maximum(r.l1 for r in rem), N = N,
-            iniN = c.initial_richness, Nb = count(model.basal[idx]), Napex = count(.!eaten),
-            Ncan = count(i -> i in model.resources[i], idx), Btot = sum(B), B_IPR = sum(abs2, p),
-            a_i = ex.alpha_consumer, a_j = ex.alpha_resource, h_i = ex.eta_consumer, h_j = ex.eta_resource)
+    return (
+        Rinf = resilience(op), R0 = reactivity(op), Is = stochastic_invariability(op), Amax = amp.Amax,
+        tmax = amp.tmax, MRinf = amp.MRinf, MR0 = amp.MR0, MAmax = amp.MAmax, Mtmax = amp.Mtmax,
+        L1DBRMt_s = press_sensitivity(op), absumS = total_sensitivity(op),
+        TM_p = global_mortality_tolerance(c; options = options), minTM_i = minimum(loc),
+        av_TM_i = sum(loc) / N, Ext_half = extinction_tolerance(rng, c; options = options), RM_p = rel,
+        L1DBRM_p = l1, maxRM_i = lrel[argmax(abs.(lrel))], avRM_i = sum(lrel) / N, avL1DBRM_i = sum(ll1) / N,
+        maxSensM_i = maximum(ll1), Robst = sum(surv) / N, DBRobst = sum(rrel) / N,
+        L1DBRobst = sum(r.l1 for r in rem) / N, minRobst = minimum(surv), maxDBRost = maximum(rrel),
+        minDBRobst = minimum(rrel), maxL1DBRobst = maximum(r.l1 for r in rem), N = N,
+        iniN = c.initial_richness, Nb = count(model.basal[idx]), Napex = count(.!eaten),
+        Ncan = count(i -> i in model.resources[i], idx), Btot = sum(B), B_IPR = sum(abs2, p),
+        a_i = ex.alpha_consumer, a_j = ex.alpha_resource, h_i = ex.eta_consumer, h_j = ex.eta_resource,
+    )
 end
 community_record(c::Community; kwargs...) = community_record(Random.default_rng(), c; kwargs...)

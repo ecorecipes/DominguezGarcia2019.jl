@@ -16,9 +16,9 @@ struct SizeCorrelations
     labels::Vector{String}
     sizes::Vector{Int}
     n::Vector{Int}
-    rho::Array{Float64,3}
-    rankcov::Array{Float64,3}
-    valuecov::Array{Float64,3}
+    rho::Array{Float64, 3}
+    rankcov::Array{Float64, 3}
+    valuecov::Array{Float64, 3}
 end
 
 rangenormalize(x) = (x .- mean(x)) ./ (maximum(x) - minimum(x))
@@ -31,11 +31,13 @@ separately for the communities of each richness `N` in `sizes`, as in the author
 `get_full_correlation_bysize` (window width 0). At most `max_sample` communities per size are
 used, drawn with `rng` when there are more. The authors' loop covers N = 5–99.
 """
-function size_correlations(df::DataFrame; labels::AbstractVector{<:AbstractString} = METRICS,
-                           sizes = 5:99, max_sample::Integer = 100, rng::AbstractRNG = Random.default_rng())
+function size_correlations(
+        df::DataFrame; labels::AbstractVector{<:AbstractString} = METRICS,
+        sizes = 5:99, max_sample::Integer = 100, rng::AbstractRNG = Random.default_rng()
+    )
     k = length(labels)
     used = Int[]
-    rho = Array{Float64,3}(undef, k, k, 0)
+    rho = Array{Float64, 3}(undef, k, k, 0)
     rc = similar(rho)
     vc = similar(rho)
     ns = Int[]
@@ -69,8 +71,10 @@ is constant at some size) are skipped; an entry undefined at every size stays `N
 function class_average(sc::SizeCorrelations, lo::Integer, hi::Integer; field::Symbol = :rho)
     A = getfield(sc, field)[:, :, sizeindex(sc, lo, hi)]
     skipnan(f, v) = (x = filter(!isnan, v); isempty(x) ? NaN : length(x) == 1 && f === std ? NaN : f(x))
-    return ([skipnan(mean, A[i, j, :]) for i in axes(A, 1), j in axes(A, 2)],
-            [skipnan(std, A[i, j, :]) for i in axes(A, 1), j in axes(A, 2)])
+    return (
+        [skipnan(mean, A[i, j, :]) for i in axes(A, 1), j in axes(A, 2)],
+        [skipnan(std, A[i, j, :]) for i in axes(A, 1), j in axes(A, 2)],
+    )
 end
 
 """
@@ -129,7 +133,7 @@ function louvain_once(rng::AbstractRNG, W::AbstractMatrix, resolution::Real)
             moved = false
             for i in Random.shuffle(rng, 1:m)
                 ci = comm[i]
-                links = Dict{Int,Float64}()
+                links = Dict{Int, Float64}()
                 for j in 1:m
                     j == i && continue
                     A[i, j] > 0 && (links[comm[j]] = get(links, comm[j], 0.0) + A[i, j])
@@ -138,7 +142,7 @@ function louvain_once(rng::AbstractRNG, W::AbstractMatrix, resolution::Real)
                 best, bestgain = ci, get(links, ci, 0.0) - resolution * tot[ci] * k[i] / twom
                 for (c, w) in links
                     gain = w - resolution * tot[c] * k[i] / twom
-                    gain > bestgain + 1e-12 && ((best, bestgain) = (c, gain))
+                    gain > bestgain + 1.0e-12 && ((best, bestgain) = (c, gain))
                 end
                 tot[best] += k[i]
                 if best != ci
@@ -173,15 +177,17 @@ Groups of nodes of the weighted network `W` that maximise modularity, by the Lou
 keeping the best of `runs` randomised runs (the paper ran Gephi's implementation ten times).
 Returns `(groups, Q)`, with groups numbered 1, 2, … in order of first appearance.
 """
-function modular_groups(W::AbstractMatrix; runs::Integer = 10, resolution::Real = 1.0,
-                        rng::AbstractRNG = Random.default_rng())
+function modular_groups(
+        W::AbstractMatrix; runs::Integer = 10, resolution::Real = 1.0,
+        rng::AbstractRNG = Random.default_rng()
+    )
     best, bestQ = Int[], -Inf
     for _ in 1:runs
         g = louvain_once(rng, W, resolution)
         Q = modularity(W, g; resolution = resolution)
-        Q > bestQ + 1e-12 && ((best, bestQ) = (g, Q))
+        Q > bestQ + 1.0e-12 && ((best, bestQ) = (g, Q))
     end
-    relabel = Dict{Int,Int}()
+    relabel = Dict{Int, Int}()
     for g in best
         haskey(relabel, g) || (relabel[g] = length(relabel) + 1)
     end
@@ -197,7 +203,7 @@ height at which they are first merged.
 function cophenetic(h::Hclust)
     n = length(h.order)
     D = zeros(n, n)
-    clusters = Dict{Int,Vector{Int}}()
+    clusters = Dict{Int, Vector{Int}}()
     members(x) = x < 0 ? [-x] : clusters[x]
     for (s, (a, b)) in enumerate(eachrow(h.merges))
         ma, mb = members(a), members(b)
@@ -281,7 +287,7 @@ function correlation_types(sc::SizeCorrelations; threshold::Real = 0.1)
     m(lo, hi) = dropdims(mean(sc.rho[:, :, sizeindex(sc, lo, hi)]; dims = 3); dims = 3)
     s(lo, hi) = dropdims(std(sc.rho[:, :, sizeindex(sc, lo, hi)]; dims = 3); dims = 3)
     small10, small11, large, med = m(5, 14), m(5, 15), m(85, 95), m(50, 59)
-    rows = NamedTuple{(:a, :b, :type),Tuple{String,String,String}}[]
+    rows = NamedTuple{(:a, :b, :type), Tuple{String, String, String}}[]
     k = length(sc.labels)
     for i in 1:k, j in (i + 1):k
         cte = abs(small10[i, j] - large[i, j]) < threshold
@@ -289,7 +295,7 @@ function correlation_types(sc::SizeCorrelations; threshold::Real = 0.1)
         decrease = abs(large[i, j]) < abs(small11[i, j])
         increase = abs(large[i, j]) > abs(small11[i, j])
         sign_change = sign(small11[i, j]) != sign(large[i, j]) && abs(large[i, j]) > 0.1 &&
-                      abs(small11[i, j]) > 0.1
+            abs(small11[i, j]) > 0.1
         t = if cte
             "G"
         elseif sign_change

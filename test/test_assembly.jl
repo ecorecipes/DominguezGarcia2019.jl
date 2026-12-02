@@ -14,7 +14,7 @@
 
     opts = PerturbationOptions(sequences = 3)
     TM = global_mortality_tolerance(c; options = opts)
-    @test isapprox(round((TM - 1.001) / 0.1), (TM - 1.001) / 0.1; atol = 1e-9)
+    @test isapprox(round((TM - 1.001) / 0.1), (TM - 1.001) / 0.1; atol = 1.0e-9)
     loc = local_mortality_tolerances(c; options = opts)
     @test length(loc) == richness(c) && all(>(0), loc)
     rem = removal_responses(c; options = opts)
@@ -31,8 +31,10 @@
     N = richness(c)
     @test published_pulse_covariance(c) == Diagonal(c.B[1:N] .^ 2)
     alive = c.model.alive
-    full = Community(FoodWebModel(FoodWeb(c.model.web.A[alive, alive]), c.model.params, c.model.exponents),
-                     c.B[alive], N, N)
+    full = Community(
+        FoodWebModel(FoodWeb(c.model.web.A[alive, alive]), c.model.params, c.model.exponents),
+        c.B[alive], N, N
+    )
     @test published_pulse_covariance(full) == pulse_covariance(biomass(full))
     # the published global press: an absolute mortality rise of 0.055 on every species
     @test published_press_factors(c) ≈ 1 .+ 0.055 ./ c.model.base_mortality
@@ -45,6 +47,8 @@
     k = N / (N - 1)
     sgn = [-1, 1, -1, -1, 1, -1, -1, -1, 1, -1, -1, 1, 1, 1, -k, 1, -k, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1]
     @test length(prof) == length(METRICS) == length(sgn)
-    @test all(isapprox(rsi[1, m], s * v; rtol = 1e-10, atol = 1e-14, nans = true)
-              for (m, s, v) in zip(METRICS, sgn, values(prof)))
+    @test all(
+        isapprox(rsi[1, m], s * v; rtol = 1.0e-10, atol = 1.0e-14, nans = true)
+            for (m, s, v) in zip(METRICS, sgn, values(prof))
+    )
 end

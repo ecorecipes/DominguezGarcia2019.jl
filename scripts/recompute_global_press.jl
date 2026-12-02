@@ -45,8 +45,10 @@ Threads.@threads :dynamic for r in todo
     end
     row = try
         rel, l1, _ = press_response(c, published_press_factors(c))
-        (network = r.network, RM_p = rel, L1DBRM_p = l1,
-         Rinf_match = isapprox(resilience(community_jacobian(c)), r.Rinf; rtol = 1e-6))
+        (
+            network = r.network, RM_p = rel, L1DBRM_p = l1,
+            Rinf_match = isapprox(resilience(community_jacobian(c)), r.Rinf; rtol = 1.0e-6),
+        )
     catch err
         lock(lock_) do
             println("$(r.network): ERROR ", first(sprint(showerror, err), 200))

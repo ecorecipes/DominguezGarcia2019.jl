@@ -31,26 +31,26 @@ using StatsBase: StatsBase
 using Random: Random, AbstractRNG
 using FoodWebDynamics: FoodWebDynamics, Community, biomass, jacobian
 using ResilienceCore: ResilienceCore, ContinuousJacobian, resilience, reactivity, amplification_envelope,
-                      max_amplification, pulse_covariance, median_reactivity, median_displacement,
-                      median_max_amplification, median_resilience, stochastic_invariability, sensitivity_matrix,
-                      press_sensitivity, total_sensitivity, PerturbationOptions, global_mortality_tolerance,
-                      local_mortality_tolerances, press_response, removal_responses, extinction_tolerance,
-                      present_species, state, global_press_response,
-                      local_press_responses
+    max_amplification, pulse_covariance, median_reactivity, median_displacement,
+    median_max_amplification, median_resilience, stochastic_invariability, sensitivity_matrix,
+    press_sensitivity, total_sensitivity, PerturbationOptions, global_mortality_tolerance,
+    local_mortality_tolerances, press_response, removal_responses, extinction_tolerance,
+    present_species, state, global_press_response,
+    local_press_responses
 
 # metrics and experiments of ResilienceCore, re-exported for the vignettes and scripts
 export ContinuousJacobian, resilience, reactivity, amplification_envelope, max_amplification, pulse_covariance,
-       median_reactivity, median_displacement, median_max_amplification, median_resilience,
-       stochastic_invariability, sensitivity_matrix, press_sensitivity, total_sensitivity
+    median_reactivity, median_displacement, median_max_amplification, median_resilience,
+    stochastic_invariability, sensitivity_matrix, press_sensitivity, total_sensitivity
 export PerturbationOptions, global_mortality_tolerance, local_mortality_tolerances, press_response,
-       removal_responses, extinction_tolerance
+    removal_responses, extinction_tolerance
 # the paper's datasets and conventions
 export RAW_COLUMNS, METRICS, community_jacobian, published_max_amplification, published_pulse_covariance,
-       PUBLISHED_GLOBAL_PRESS, published_press_factors,
-       amplification_metrics, community_record, prepare_metrics, read_metrics
+    PUBLISHED_GLOBAL_PRESS, published_press_factors,
+    amplification_metrics, community_record, prepare_metrics, read_metrics
 # the paper's analysis
 export SizeCorrelations, size_correlations, class_average, SIZE_CLASSES, metric_network, modularity,
-       modular_groups, cophenetic, metric_dendrogram, explained_variance, ellipsoid_volume, correlation_types
+    modular_groups, cophenetic, metric_dendrogram, explained_variance, ellipsoid_volume, correlation_types
 
 include("dataset.jl")
 include("community.jl")

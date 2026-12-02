@@ -53,7 +53,11 @@ function binned_correlations(m; min_n = 20)
     sc = size_correlations(m; labels = LABELS, sizes = 1:length(BINS), max_sample = typemax(Int))
     use = findall(≥(min_n), sc.n)
     k = length(LABELS)
-    R = [let v = filter(!isnan, sc.rho[i, j, use]); isempty(v) ? 0.0 : mean(v) end for i in 1:k, j in 1:k]
+    R = [
+        let v = filter(!isnan, sc.rho[i, j, use])
+            isempty(v) ? 0.0 : mean(v)
+        end for i in 1:k, j in 1:k
+    ]
     return R, sc, use
 end
 
@@ -64,8 +68,10 @@ function structure(name, m)
             println("    $name: $l is constant in bin $(BINS[sc.sizes[k]])")
     end
     g, Q = modular_groups(metric_network(R); runs = 50, rng = Xoshiro(1))
-    @printf("%-10s communities per bin %s (bins used: %d); Louvain Q %.3f, %d groups\n", name, sc.n, length(use), Q,
-            maximum(g))
+    @printf(
+        "%-10s communities per bin %s (bins used: %d); Louvain Q %.3f, %d groups\n", name, sc.n, length(use), Q,
+        maximum(g)
+    )
     for k in 1:maximum(g)
         println("    ", join(LABELS[g .== k], " "))
     end
@@ -105,15 +111,19 @@ res = Dict(name => structure(name, data[name]) for name in names_)
 println("\nBetween datasets")
 for (a, b) in (("published", "niche"), ("published", "observed"), (nicheobs, "observed"))
     x, y = upper(res[a].R), upper(res[b].R)
-    @printf("  %-9s vs %-9s: correlation of pair correlations %.2f, mean |Δρ| %.3f, Rand index of groups %.2f\n", a, b,
-            cor(x, y), mean(abs.(x .- y)), rand_index(res[a].groups, res[b].groups))
+    @printf(
+        "  %-9s vs %-9s: correlation of pair correlations %.2f, mean |Δρ| %.3f, Rand index of groups %.2f\n", a, b,
+        cor(x, y), mean(abs.(x .- y)), rand_index(res[a].groups, res[b].groups)
+    )
 end
 
 println("\nNoise ceiling: two random halves of one dataset (20 splits)")
 for name in names_
     r, d = split_half(data[name])
-    @printf("  %-9s: correlation of pair correlations %.2f (range %.2f–%.2f), mean |Δρ| %.3f\n", name, mean(r),
-            extrema(r)..., mean(d))
+    @printf(
+        "  %-9s: correlation of pair correlations %.2f (range %.2f–%.2f), mean |Δρ| %.3f\n", name, mean(r),
+        extrema(r)..., mean(d)
+    )
 end
 
 println("\nMetric pairs that differ most between niche-model and observed webs")
@@ -121,6 +131,8 @@ pairs = [(i, j) for j in eachindex(LABELS) for i in eachindex(LABELS) if i < j]
 Δ = [res["observed"].R[i, j] - res[nicheobs].R[i, j] for (i, j) in pairs]
 for k in sortperm(abs.(Δ); rev = true)[1:10]
     i, j = pairs[k]
-    @printf("  %-6s %-6s published %5.2f  %s %5.2f  observed %5.2f\n", LABELS[i], LABELS[j],
-            res["published"].R[i, j], nicheobs, res[nicheobs].R[i, j], res["observed"].R[i, j])
+    @printf(
+        "  %-6s %-6s published %5.2f  %s %5.2f  observed %5.2f\n", LABELS[i], LABELS[j],
+        res["published"].R[i, j], nicheobs, res[nicheobs].R[i, j], res["observed"].R[i, j]
+    )
 end

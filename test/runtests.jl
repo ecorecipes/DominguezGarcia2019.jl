@@ -13,4 +13,6 @@ const REF = joinpath(@__DIR__, "reference")
     include("test_assembly.jl")
     include("test_analysis.jl")
     include("test_docstrings.jl")
+    include("test_aqua.jl")
+    include("test_jet.jl")
 end

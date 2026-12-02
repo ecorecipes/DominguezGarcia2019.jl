@@ -46,7 +46,7 @@ header = !isfile(out)
 Threads.@threads :dynamic for k in todo
     rng = Xoshiro(seed + k)
     S = rand(rng, mins:maxs)
-    attempts = Dict{Symbol,Int}()
+    attempts = Dict{Symbol, Int}()
     c = nothing
     while c === nothing
         c, status = assemble_community(rng, S; params = params)
@@ -56,9 +56,11 @@ Threads.@threads :dynamic for k in todo
     t = @elapsed try
         si = amplification_metrics(c; convention = :si)
         rel, l1, _ = DominguezGarcia2019.global_press_response(c)
-        rec = merge(community_record(rng, c),
-                    NamedTuple{Symbol.(string.(keys(si), "_si"))}(values(si)),
-                    (RM_p_si = rel, L1DBRM_p_si = l1))
+        rec = merge(
+            community_record(rng, c),
+            NamedTuple{Symbol.(string.(keys(si), "_si"))}(values(si)),
+            (RM_p_si = rel, L1DBRM_p_si = l1)
+        )
     catch err                       # log and skip; a rerun retries it (and fails the same way)
         lock(lock_) do
             println("Sim$(seed + k): S=$S ERROR ", first(sprint(showerror, err), 200))
@@ -66,8 +68,14 @@ Threads.@threads :dynamic for k in todo
         end
     end
     rec === nothing && continue
-    row = DataFrame([merge((network = "Sim$(seed + k)",), rec,
-                           (attempts = sum(values(attempts)), seconds = round(t; digits = 2)))])
+    row = DataFrame(
+        [
+            merge(
+                (network = "Sim$(seed + k)",), rec,
+                (attempts = sum(values(attempts)), seconds = round(t; digits = 2))
+            ),
+        ]
+    )
     lock(lock_) do
         CSV.write(out, row; append = !header)
         global header = false
