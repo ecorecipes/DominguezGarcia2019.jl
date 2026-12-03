@@ -140,7 +140,9 @@ m = prepare_metrics(DataFrame([rec]))
 DataFrame(metric = METRICS, value = [m[1, k] for k in METRICS])
 ```
 
+```@raw html
 <div><div style = "float: left;">27×2 DataFrame</div><div style = "float: right; font-style: italic;">2 rows omitted</div><div style = "clear: both;"></div></div><div class = "data-frame" style = "overflow-x: scroll;">
+```
 
 | Row | metric   |        value |
 |----:|:---------|-------------:|

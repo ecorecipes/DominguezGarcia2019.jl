@@ -74,7 +74,9 @@ types = correlation_types(sc)
 combine(groupby(types, :type), nrow => :pairs)
 ```
 
+```@raw html
 <div><div style = "float: left;">7×2 DataFrame</div><div style = "clear: both;"></div></div><div class = "data-frame" style = "overflow-x: scroll;">
+```
 
 | Row | type   | pairs |
 |----:|:-------|------:|
@@ -200,7 +202,9 @@ ev, own = explained_variance(Σ)
 sort(DataFrame(metric = sc.labels, explained = ev, own = own), :explained; rev = true)[1:8, :]
 ```
 
+```@raw html
 <div><div style = "float: left;">8×3 DataFrame</div><div style = "clear: both;"></div></div><div class = "data-frame" style = "overflow-x: scroll;">
+```
 
 | Row | metric   | explained |       own |
 |----:|:---------|----------:|----------:|

@@ -65,7 +65,9 @@ ensembles = [name => d[5 .<= d.N .<= 99, :] for (name, d) in ensembles]
 DataFrame(variant = first.(ensembles), communities = nrow.(last.(ensembles)))
 ```
 
+```@raw html
 <div><div style = "float: left;">7×2 DataFrame</div><div style = "clear: both;"></div></div><div class = "data-frame" style = "overflow-x: scroll;">
+```
 
 | Row | variant     | communities |
 |----:|:------------|------------:|
@@ -98,7 +100,9 @@ viability = DataFrame(variant = first.(ensembles),
                       plant_share = [round(median(d.Nb ./ d.N); digits = 3) for (_, d) in ensembles])
 ```
 
+```@raw html
 <div><div style = "float: left;">7×5 DataFrame</div><div style = "clear: both;"></div></div><div class = "data-frame" style = "overflow-x: scroll;">
+```
 
 | Row | variant     | communities | draws_per_community | species_kept | plant_share |
 |----:|:------------|------------:|--------------------:|-------------:|------------:|
@@ -218,7 +222,9 @@ end
 table = DataFrame(vec(rows))
 ```
 
+```@raw html
 <div><div style = "float: left;">14×9 DataFrame</div><div style = "clear: both;"></div></div><div class = "data-frame" style = "overflow-x: scroll;">
+```
 
 | Row | variant | weights | amplify | r_published | mean_abs_diff | rand_published | r_baseline | groups | early |
 |---:|:---|:---|---:|---:|---:|---:|---:|---:|---:|
@@ -306,7 +312,9 @@ DataFrame(variant = table.variant, weights = table.weights,
           MR0_with = [mr0_with(structures[(r.variant, r.weights)]) for r in eachrow(table)])
 ```
 
+```@raw html
 <div><div style = "float: left;">14×4 DataFrame</div><div style = "clear: both;"></div></div><div class = "data-frame" style = "overflow-x: scroll;">
+```
 
 | Row | variant | weights | with_MAmax | MR0_with |
 |---:|:---|:---|:---|:---|

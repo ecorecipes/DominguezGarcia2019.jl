@@ -81,7 +81,9 @@ filter(r -> r.own_biomass != r.published_weight, weights)   # survivors whose we
     │  Interrupted. Larger maxiters is needed. If you are using an integrator for non-stiff ODEs or an automatic switching algorithm (the default), you may want to consider using a method for stiff equations. See the solver pages for more details (e.g. https://docs.sciml.ai/DiffEqDocs/stable/solvers/ode_solve/#Stiff-Problems).
     └ @ DiffEqBase ~/.julia/packages/DiffEqBase/WgyOh/src/check_error.jl:44
 
+```@raw html
 <div><div style = "float: left;">11×3 DataFrame</div><div style = "clear: both;"></div></div><div class = "data-frame" style = "overflow-x: scroll;">
+```
 
 | Row | species | own_biomass | published_weight |
 |----:|--------:|------------:|-----------------:|
@@ -125,7 +127,9 @@ by_lost(df) = combine(groupby(transform(df, [:iniN, :N] => ByRow((i, n) -> lost_
 sort(by_lost(pub), :lost)
 ```
 
+```@raw html
 <div><div style = "float: left;">4×4 DataFrame</div><div style = "clear: both;"></div></div><div class = "data-frame" style = "overflow-x: scroll;">
+```
 
 | Row | lost   | communities | share_amplifying | median_MR0 |
 |----:|:-------|------------:|-----------------:|-----------:|

@@ -110,7 +110,9 @@ combine(groupby(DataFrame(ecosystem = [w.ecosystem for w in taxa_webs],
         nrow => :webs, :taxa => median => :median_taxa, :nonliving => (x -> mean(x .> 0)) => :share_with_detritus)
 ```
 
+```@raw html
 <div><div style = "float: left;">5×4 DataFrame</div><div style = "clear: both;"></div></div><div class = "data-frame" style = "overflow-x: scroll;">
+```
 
 | Row | ecosystem               |  webs | median_taxa | share_with_detritus |
 |----:|:------------------------|------:|------------:|--------------------:|
@@ -263,7 +265,9 @@ combine(groupby(both, :masses), nrow => :webs, :status => (s -> mean(s .== "not 
         [:survivors, :status] => ((n, st) -> mean(n[st .!= "not converged"] .< 3)) => :share_below_3_species)
 ```
 
+```@raw html
 <div><div style = "float: left;">2×5 DataFrame</div><div style = "clear: both;"></div></div><div class = "data-frame" style = "overflow-x: scroll;">
+```
 
 | Row | masses | webs | not_converged | median_share_surviving | share_below_3_species |
 |---:|:---|---:|---:|---:|---:|
@@ -307,7 +311,9 @@ push!(eco, ("all", nrow(obs), mean(obs.status .== "ok"), sum(obs.merged .> 0)))
 
     777 communities in 8.9 min on 4 threads
 
+```@raw html
 <div><div style = "float: left;">6×4 DataFrame</div><div style = "clear: both;"></div></div><div class = "data-frame" style = "overflow-x: scroll;">
+```
 
 | Row | ecosystem               | communities | share_ok | with_merges |
 |----:|:------------------------|------------:|---------:|------------:|
@@ -327,7 +333,9 @@ push!(eco, ("all", nrow(obs), mean(obs.status .== "ok"), sum(obs.merged .> 0)))
 combine(groupby(obs, :status), nrow => :communities)
 ```
 
+```@raw html
 <div><div style = "float: left;">3×2 DataFrame</div><div style = "clear: both;"></div></div><div class = "data-frame" style = "overflow-x: scroll;">
+```
 
 | Row | status        | communities |
 |----:|:--------------|------------:|
@@ -504,7 +512,9 @@ DataFrame(pair = ["$(METRICS[pairs[k][1]])–$(METRICS[pairs[k][2]])" for k in t
           observed = round.([Ro[pairs[k]...] for k in top]; digits = 2))
 ```
 
+```@raw html
 <div><div style = "float: left;">8×3 DataFrame</div><div style = "clear: both;"></div></div><div class = "data-frame" style = "overflow-x: scroll;">
+```
 
 | Row | pair          |   niche | observed |
 |----:|:--------------|--------:|---------:|
