@@ -92,8 +92,7 @@ combine(groupby(types, :type), nrow => :pairs)
 ```
 
 These are the counts the authors’ code produces: 155 pairs (44%) are
-unchanged (G), and most of the others weaken (F, 105) or strengthen (E,
-64) between small and medium communities, then stay constant.
+unchanged (G), and most of the others weaken (F, 105) or strengthen (E, 64) between small and medium communities, then stay constant.
 
 ## Networks of metrics and their groups
 
