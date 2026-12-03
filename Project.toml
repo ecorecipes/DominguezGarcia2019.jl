@@ -1,6 +1,6 @@
 name = "DominguezGarcia2019"
 uuid = "7c77e33f-5864-4539-bac5-68419800ee85"
-version = "0.1.0"
+version = "0.1.1"
 authors = ["Simon Frost"]
 
 [deps]
