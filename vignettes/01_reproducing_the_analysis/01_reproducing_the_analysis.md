@@ -223,15 +223,15 @@ volume is scaled so that independent metrics of equal variance give 1.
 ``` julia
 Σr, _ = class_average(sc, 45, 55; field = :rankcov)
 g = results["medium"].groups
-vol(ms) = ellipsoid_volume(Σr[ms, ms]) / ellipsoid_volume(Matrix(1.0I, 3, 3))
+vol(ms) = ellipsoid_volume(Σr[ms, ms]) / ellipsoid_volume(Matrix(1.0I, length(ms), length(ms)))
 rng = Xoshiro(1234)
-big = [findall(==(k), g) for k in 1:maximum(g) if count(==(k), g) > 3]
+big = [findall(==(k), g) for k in 1:maximum(g) if count(==(k), g) >= 3]
 within = [mean(vol(randperm(rng, length(G))[1:3] |> p -> G[p]) for _ in 1:2000) for G in big]
 across = mean(vol([rand(rng, G) for G in big]) for _ in 1:2000)
 (within_groups = round.(within; digits = 3), one_per_group = round(across; digits = 3))
 ```
 
-    (within_groups = [0.803, 0.565], one_per_group = 1.893)
+    (within_groups = [0.805, 0.565, 0.14], one_per_group = 0.927)
 
 With three large groups in the medium class, three metrics from
 different groups span more of the space than three from one group. This

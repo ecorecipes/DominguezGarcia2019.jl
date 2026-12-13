@@ -81,9 +81,7 @@ variation = DataFrame(metric = METRICS,
 filter(r -> min(r.simulated, r.published) < 0.5, variation)
 ```
 
-```@raw html
 <div><div style = "float: left;">2×3 DataFrame</div><div style = "clear: both;"></div></div><div class = "data-frame" style = "overflow-x: scroll;">
-```
 
 | Row | metric | simulated | published |
 |----:|:-------|----------:|----------:|
@@ -171,9 +169,7 @@ t_pub = combine(groupby(correlation_types(sc_pub), :type), nrow => :published)
 sort(outerjoin(t_pub, t_sim; on = :type), :type)
 ```
 
-```@raw html
 <div><div style = "float: left;">7×3 DataFrame</div><div style = "clear: both;"></div></div><div class = "data-frame" style = "overflow-x: scroll;">
-```
 
 | Row | type   | published | simulated |
 |----:|:-------|----------:|----------:|
